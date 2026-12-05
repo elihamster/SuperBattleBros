@@ -732,6 +732,12 @@ namespace SbgShields
     {
         private static readonly Collider[] _buffer = new Collider[32];
 
+        /// <summary>
+        /// Metres per second, only sizes the client's search. A reflected ball leaves at
+        /// MaxPowerSwingHitSpeed x (1 + MaxSwingOvercharge) = 30 x 1.15 = 34.5 (settings dump), plus headroom.
+        /// </summary>
+        private const float MaxReflectSpeed = 40f;
+
         // Everything we look for here is a ball, a rocket or a freeze bomb, and those
         // all live on hittable/ball layers. Querying every layer (~0) meant walking
         // terrain, foliage and trigger volumes on every single shield hit.
@@ -780,7 +786,14 @@ namespace SbgShields
             if (col == null) return;
 
             float radius = col.radius * Mathf.Max(col.transform.lossyScale.x, col.transform.lossyScale.y, col.transform.lossyScale.z);
-            int n = Physics.OverlapSphereNonAlloc(col.transform.position, radius + Plugin.ReflectionSearchMargin.Value,
+            // On a client this effect arrives a round trip after our own (predicted) copy of
+            // the projectile bounced, so it has already flown off. Look as far as the fastest
+            // thing could have gone in that time, then keep only what could really have
+            // come from the bubble (its own speed times the delay).
+            float lag = NetTiming.HitDelaySeconds;
+            float margin = Plugin.ReflectionSearchMargin.Value;
+            Vector3 centre = col.transform.position;
+            int n = Physics.OverlapSphereNonAlloc(centre, radius + margin + lag * MaxReflectSpeed,
                 _buffer, Mask(), QueryTriggerInteraction.Collide);
 
             int    cost = 1;
@@ -791,6 +804,13 @@ namespace SbgShields
             {
                 var c = _buffer[i];
                 if (c == null) continue;
+                if (lag > 0f)
+                {
+                    var body = c.attachedRigidbody;
+                    float speed = body != null ? body.linearVelocity.magnitude : 0f;
+                    float gap = Vector3.Distance(centre, c.bounds.ClosestPoint(centre)) - radius;
+                    if (gap > margin + lag * speed) continue;
+                }
 
                 if (c.GetComponentInParent<Rocket>() != null)
                 {

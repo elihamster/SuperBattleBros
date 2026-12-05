@@ -19,7 +19,7 @@ namespace SbgShields
 #else
         public const string Name    = "SBG Shields";
 #endif
-        public const string Version = "0.7.40";
+        public const string Version = "0.7.41";
 
         internal static ManualLogSource Log;
 

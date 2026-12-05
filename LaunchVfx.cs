@@ -140,9 +140,9 @@ namespace SbgShields
                     var mv = p.Movement;
                     tumbling = mv != null && mv.IsKnockedOutOrRecovering && !mv.IsGrounded;
                     // A remote player's rigidbody is driven by interpolation and reports no
-                    // velocity of its own; the game syncs one separately. Reading the local
-                    // one for everyone is why nobody else's trail ever appeared.
-                    speed = mv == null ? 0f : (ReferenceEquals(p, local) ? mv.Velocity : mv.SyncedVelocity).magnitude;
+                    // velocity of its own. Since the game's networking update the velocity
+                    // comes from the entity's network rigidbody (the old synced one is gone).
+                    speed = mv == null ? 0f : (ReferenceEquals(p, local) ? mv.Velocity : p.AsEntity.GetNetworkedVelocity()).magnitude;
                 }
                 catch { }
 

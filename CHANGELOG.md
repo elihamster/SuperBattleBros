@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.7.41 (test build)
+
+Brought up to the game's networking update (game files of 27 Nov 2026). Balls, rockets, bombs and carts are now predicted on every client, the game's chat and velocity sync changed, and two parts of the mod had silently stopped working.
+
+- **Every player is recognised as modded again.** The game renamed the chat message the mod's handshake rides on, so the handshake lines were no longer hidden or read: every lobby looked like it held a vanilla player, the mod stood down and the handshake text showed up in chat. Fixed.
+- **Other players' launch trails show again.** The game removed the synced player speed the trail read; it now reads the game's new network speed.
+- **Parrying a ball or rocket as a client keeps its timing.** Since the update a client sees a ball where the host will have it half a ping from now, but the host's hit still reaches the client half a ping after it happens, so the hit lands a full round trip after you see it touch you. The parry read stays open that much longer on clients (ping plus jitter, at most 0.4 s). Club swings are unchanged. The "Parry armed" log line says how much was added.
+- **A ball sent back by a parry jumps to its new path on every screen at once**, instead of other players drawing it on its old path until the game's next correction.
+- With `Bubble.BubbleReflects` on, a client identifies the thing that bounced off its bubble even though, by the time the host's word arrives, the client's copy has already flown off.
+- The network timing log line now also gives the prediction's correction rate and the hit delay above.
+- The game no longer pushes players out of an active shield at all (its repulsion is gone in this update). That is the game's change, not the mod's.
+
 ## 0.7.40 (test build)
 
 - **Club swings can be parried.** Every read of another player's swing said "not swinging": their wind-up is only known on their own machine, and everyone else sees it through the animation. The read now uses the animation. It also stays armed while that player is still winding up (up to 2.5 s after you let go), so a long charged swing can still be parried.

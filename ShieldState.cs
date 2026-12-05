@@ -691,8 +691,13 @@ namespace SbgShields
                 if (_parrySwing || _parryProjectile)
                 {
                     // Live at least ParryArmTime, and in any case long enough for the
-                    // farthest incoming thing to actually get here.
-                    float armFor = Mathf.Max(Mathf.Max(0.05f, Plugin.ParryArmTime.Value), maxTti + 0.15f);
+                    // farthest incoming thing to actually get here. On a client the host's
+                    // verdict on a ball or rocket arrives a round trip after we see it touch
+                    // us (the game predicts them since its networking update), so the
+                    // projectile read stays open that much longer. A club hit is decided by
+                    // the swinger's machine, not ours, and keeps the plain window.
+                    float lag = _parryProjectile ? NetTiming.HitDelaySeconds : 0f;
+                    float armFor = Mathf.Max(Mathf.Max(0.05f, Plugin.ParryArmTime.Value), maxTti + 0.15f) + lag;
                     _parryThreat = _threatText.ToString();
                     _parryArmedUntil = Time.timeAsDouble + armFor;
 
@@ -707,7 +712,7 @@ namespace SbgShields
                         Plugin.ExtendLinger(armFor);
                         try { SbgNet.Send(SbgNet.Kind.ParryReflect, armFor); } catch { }
                     }
-                    Plugin.Log.LogInfo($"Parry armed for {armFor:0.00}s: {_parryThreat}{(homing != null ? $"; a {homing} will be sent back" : "")}.");
+                    Plugin.Log.LogInfo($"Parry armed for {armFor:0.00}s{(lag > 0f ? $" (incl. {lag * 1000f:0} ms net delay)" : "")}: {_parryThreat}{(homing != null ? $"; a {homing} will be sent back" : "")}.");
                 }
                 else
                     // Always on while the parry is being tuned: one line per release, naming what was

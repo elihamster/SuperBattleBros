@@ -578,7 +578,8 @@ namespace SbgShields
     /// Swallows handshake lines before they reach the chat window. Anyone without the
     /// mod sees them as ordinary text, which is the intended fallback.
     /// </summary>
-    [HarmonyPatch(typeof(TextChatManager), "UserCode_RpcMessage__String__PlayerInfo")]
+    // Renamed from UserCode_RpcMessage__String__PlayerInfo in the game's networking update.
+    [HarmonyPatch(typeof(TextChatManager), "UserCode_RpcDisplayMessage__String__PlayerInfo")]
     internal static class ChatHandshakePatch
     {
         [HarmonyPriority(Priority.Low)]   // can skip the original

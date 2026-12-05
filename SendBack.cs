@@ -84,6 +84,11 @@ namespace SbgShields
             Vector3 v = Vector3.RotateTowards(dir * speed, Vector3.up, GameManager.ItemSettings.ElectromagnetShieldProjectileReflectTiltUpMaxAngle * Mathf.Deg2Rad, 0f);
             rb.linearVelocity = v;
             ball.NetworkswingHitPosition = ball.transform.position;
+            // The game predicts balls on every client since its networking update. A move made
+            // here on the host reaches them only through the prediction's corrections; ask for
+            // one now, sent reliably, so nobody keeps drawing the ball on its old path.
+            try { if (ball.AsEntity.IsPredicted) ball.AsEntity.PredictedRigidbody.ServerRequestValidation(); }
+            catch (Exception e) { Plugin.Log.LogWarning("Send-back could not resync the ball: " + e.Message); }
             Plugin.Log.LogInfo($"Sent the ball back from {Name(parrier)} at {Name(attacker)}.");
         }
 
