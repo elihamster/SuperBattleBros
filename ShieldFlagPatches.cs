@@ -104,8 +104,17 @@ namespace SbgShields
         /// </summary>
         public static bool FlagReflectsBall(PlayerInfo p) => FlagReflects(p) || ParryReflect.IsSolid(p);
 
+        /// <summary>
+        /// The guns' version: while the mod runs a bubble never bounces a gunshot, even with
+        /// BubbleReflects on. The game checks a bounced shot against the shield owner's
+        /// inventory, where it was never fired, so three of them get that player kicked and
+        /// reported by the game's anti-cheat. The shot stops at the bubble instead.
+        /// </summary>
+        public static bool FlagReflectsGun(PlayerInfo p) =>
+            p.IsElectromagnetShieldActive && !ModHandshake.GameplayEnabled;
+
         private static IEnumerable<CodeInstruction> TranspilerGun(IEnumerable<CodeInstruction> instructions, MethodBase original) =>
-            Reroute(instructions, original, nameof(FlagReflects));
+            Reroute(instructions, original, nameof(FlagReflectsGun));
 
         private static IEnumerable<CodeInstruction> TranspilerBall(IEnumerable<CodeInstruction> instructions, MethodBase original) =>
             Reroute(instructions, original, nameof(FlagReflectsBall));

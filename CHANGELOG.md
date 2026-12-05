@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.43 (test build)
+
+- **Gunshots never bounce off a bubble now, even with `Bubble.BubbleReflects` on.** They stop at the bubble like any other absorbed hit. The game's anti-cheat counted a bounced gunshot against the shield's owner, and three of those got that player kicked and reported, so the setting is now safe to use with friends. Everything else it bounces still bounces.
+
 ## 0.7.42 (test build)
 
 A full pass over everything the game's networking update changed that the mod touches. The update also made the game's anti-cheat report a player to the developers as a cheater as well as kicking them, so this pass checked every limit the mod's own play could push.
