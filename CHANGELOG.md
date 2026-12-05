@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.42 (test build)
+
+A full pass over everything the game's networking update changed that the mod touches. The update also made the game's anti-cheat report a player to the developers as a cheater as well as kicking them, so this pass checked every limit the mod's own play could push.
+
+- **You can't be knocked down twice within 2 seconds.** After a quick tech, the blue comeback bubble now stays up until 2 s after the hit that put you down; a long launch is unchanged. The game expects at least 1.5 s between two knockouts of the same player (half its own 3 s stun). A quicker second one was never counted (no kill-feed line, no knockout credit for whoever landed it), and since the update a player who keeps getting them is reported and kicked. A bubble break inside those 2 s no longer forces a stun through the comeback bubble either. The log says when either happens.
+- **`Bubble.BubbleReflects` is not for online play** (it is off by default). The game counts a gunshot that bounces off a shield and then hits something as the shield's owner using an item they don't have, and three of those get that player reported and kicked. With the setting off, gunshots never bounce off a bubble. Noted in the setting's description.
+- Checked and unchanged: the game's new swing checks (no realistic way for the mod to make two swings come faster than the game allows), shield sparks, the parry speed boost, landings, the handshake chat (one line every 3.5 s at most), rockets, freeze bombs, landmines and carts (only how their visuals follow the prediction changed), and the game's new quick chat (arrow keys, no clash with Shift).
+
 ## 0.7.41 (test build)
 
 Brought up to the game's networking update (game files of 27 Nov 2026). Balls, rockets, bombs and carts are now predicted on every client, the game's chat and velocity sync changed, and two parts of the mod had silently stopped working.

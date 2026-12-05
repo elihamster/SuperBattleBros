@@ -19,7 +19,7 @@ namespace SbgShields
 #else
         public const string Name    = "SBG Shields";
 #endif
-        public const string Version = "0.7.41";
+        public const string Version = "0.7.42";
 
         internal static ManualLogSource Log;
 
@@ -660,7 +660,9 @@ namespace SbgShields
                 "Seconds before landing in which the press counts. Wider than a fighting game's because the landing is judged on " +
                 "your own machine against a body the host is moving; 0.3 leaves room for the round trip.");
             TechImmunity = Config.Bind("Launch", "TechImmunity", 0.2f,
-                "Seconds of comeback bubble after a tech. 0 = none at all; you are up and fully hittable.");
+                "Seconds of comeback bubble after a tech. 0 = none at all; you are up and fully hittable. Either way the bubble " +
+                "stays up until 2 s after the hit that knocked you down: the host's anti-cheat does not count a second knockout " +
+                "sooner than that, and since the game's networking update it reports and kicks a player who keeps getting one.");
             TechLockout = Config.Bind("Launch", "TechLockout", 0.4f,
                 "A press that did not tech locks the key out for this long after its window closes. One press is one attempt; " +
                 "mashing gets you one badly-timed attempt, not a guaranteed tech.");
@@ -790,7 +792,9 @@ namespace SbgShields
                 "Off: a held bubble absorbs. Balls, rockets and bombs pass into you and cost pips; nothing bounces back. " +
                 "On: the game's own behaviour, where every shield is a wall that reflects whatever touches it. " +
                 "MUST BE THE SAME FOR EVERYONE IN THE LOBBY: which machine simulates a projectile decides what it hits, so a mixed " +
-                "lobby gets mixed results. Applies to the magnet item's shield as well; from another machine the two are the same thing.");
+                "lobby gets mixed results. Applies to the magnet item's shield as well; from another machine the two are the same thing. " +
+                "Not for online play: the game counts a gunshot that bounces off a shield and hits something as the shield's OWNER " +
+                "using an item they do not have, and since its networking update three of those get that player reported and kicked.");
 
             ImmunityFlickerEnabled = Config.Bind("Immunity", "Flicker", true,
                 "Smash-style invulnerability: a player's body flickers washed-out white while the game's comeback shield is up. " +

@@ -100,6 +100,32 @@ namespace SbgShields
         /// <summary>Last time TryKnockOut charged the shield. Reflection notifications within a short window of this are duplicates.</summary>
         internal static double LastKnockoutChargeTime = double.MinValue;
 
+        // ---- Knockout spacing -------------------------------------------------
+        // Every fresh knockout is reported to the host, and the host's anti-cheat expects
+        // at least KnockoutDuration / 2 (1.5 s, half the game's own stun) between two of
+        // them. A closer one is not counted (no kill feed, no
+        // knockout credit), and since the networking update a player who keeps doing it
+        // is reported to the developers as a cheater and kicked. A tech can get you up
+        // well inside that time, so the comeback bubble after any recovery we shorten
+        // lasts at least until KnockoutSpacingUntil.
+
+        /// <summary>When our game last reported a fresh knockout of us to the host.</summary>
+        internal static double LastNewKnockoutAt = double.MinValue;
+
+        /// <summary>On top of the host's minimum: two reports can arrive closer together than they were sent.</summary>
+        private const float KnockoutSpacingMargin = 0.5f;
+
+        /// <summary>No fresh knockout may land on us before this time.</summary>
+        internal static double KnockoutSpacingUntil
+        {
+            get
+            {
+                float min = 1.5f;
+                try { min = GameManager.PlayerMovementSettings.KnockoutDuration * 0.5f; } catch { }
+                return LastNewKnockoutAt + min + KnockoutSpacingMargin;
+            }
+        }
+
         // ---- Break -----------------------------------------------------------
 
         /// <summary>The knockout being resolved is a bubble break: HitstunPatch lengthens its stun and marks it un-techable.</summary>

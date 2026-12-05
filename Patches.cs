@@ -123,9 +123,11 @@ namespace SbgShields
             return true;
         }
 
-        private static void Postfix(bool __result, bool __state)
+        private static void Postfix(bool __result, bool __state, ref bool isNewKnockout)
         {
             if (!__state) return;
+            // A fresh knockout is the one the game reports to the host (a juggle is not).
+            if (__result && isNewKnockout) ShieldState.LastNewKnockoutAt = Time.timeAsDouble;
             try { ShieldState.OnKnockoutResolved(__result); }
             catch (Exception e) { Plugin.Log.LogError("Knockout bookkeeping failed: " + e); }
         }
@@ -568,17 +570,24 @@ namespace SbgShields
                 }
             }
 
+            // However short the bubble is meant to be, it covers the time in which a second
+            // knockout would be refused by the host and count toward a cheat report.
+            double now0 = Time.timeAsDouble;
+            double spacingUntil = ShieldState.KnockoutSpacingUntil;
+            if (spacingUntil - now0 > duration + 0.05)
+                Plugin.Log.LogInfo($"Comeback bubble kept up {spacingUntil - now0:0.00}s (not {duration:0.00}s): no second knockout within {spacingUntil - ShieldState.LastNewKnockoutAt:0.0}s of the last, or the host would not count it.");
+
             try
             {
                 ref var routine = ref _routine(__instance);
                 if (routine != null) __instance.StopCoroutine(routine);
-                if (duration <= 0.05f)
+                if (duration <= 0.05f && spacingUntil - now0 <= 0.05)
                 {
                     routine = null;
                     __instance.NetworkknockoutImmunityStatus = PlayerMovement.KnockOutImmunity.Reset(__instance.KnockoutImmunityStatus);
                     return false;
                 }
-                routine = __instance.StartCoroutine(Immunity(__instance, duration));
+                routine = __instance.StartCoroutine(Immunity(__instance, duration, spacingUntil));
                 return false;
             }
             catch (Exception e)
@@ -588,13 +597,14 @@ namespace SbgShields
             }
         }
 
-        private static System.Collections.IEnumerator Immunity(PlayerMovement m, float duration)
+        private static System.Collections.IEnumerator Immunity(PlayerMovement m, float duration, double spacingUntil)
         {
             m.NetworkknockoutImmunityStatus = PlayerMovement.KnockOutImmunity.Get(KnockOutVfxColor.Blue);
             // Same shape as the vanilla routine: hold through the get-up animation,
-            // then for `duration` after the player is fully up.
+            // then for `duration` after the player is fully up, and never end before
+            // the knockout spacing has passed.
             while (m != null && (m.KnockoutState == KnockoutState.Recovering ||
-                   (!m.IsKnockedOutOrRecovering && Time.timeAsDouble - m.IsKnockedOutTimestamp < duration)))
+                   (!m.IsKnockedOutOrRecovering && (Time.timeAsDouble - m.IsKnockedOutTimestamp < duration || Time.timeAsDouble < spacingUntil))))
                 yield return null;
             if (m != null)
                 m.NetworkknockoutImmunityStatus = PlayerMovement.KnockOutImmunity.Reset(m.KnockoutImmunityStatus);
@@ -1147,6 +1157,13 @@ namespace SbgShields
             if (suppressKnockoutImmunity) return;
             if (!ShieldState.ForcingBreakKnockout) return;
             if (!Local.Is(__instance.PlayerInfo)) return;
+            // Not through the bubble that keeps knockouts apart: the host would not count
+            // this one and would hold it toward a cheat report (ShieldState.KnockoutSpacingUntil).
+            if (Time.timeAsDouble < ShieldState.KnockoutSpacingUntil)
+            {
+                Plugin.Log.LogInfo("Shield break inside the knockout spacing: the comeback bubble stands, no stun.");
+                return;
+            }
             suppressKnockoutImmunity = true;
             if (Plugin.VerboseLogging.Value)
                 Plugin.Log.LogInfo("Shield break overriding comeback immunity so the stun actually lands.");
