@@ -793,8 +793,10 @@ namespace SbgShields
                 "On: the game's own behaviour, where every shield is a wall that reflects whatever touches it. " +
                 "MUST BE THE SAME FOR EVERYONE IN THE LOBBY: which machine simulates a projectile decides what it hits, so a mixed " +
                 "lobby gets mixed results. Applies to the magnet item's shield as well; from another machine the two are the same thing. " +
-                "Not for online play: the game counts a gunshot that bounces off a shield and hits something as the shield's OWNER " +
-                "using an item they do not have, and since its networking update three of those get that player reported and kicked.");
+                "Leave it off when you play with others: the game's own anti-cheat runs in every lobby, including one where everyone has " +
+                "this mod, and counts a gunshot that bounces off a shield and hits something as the shield's OWNER using an item they do " +
+                "not have. Three of those get that player kicked and, since the game's networking update, reported to its developers as " +
+                "a cheater. The host never is.");
 
             ImmunityFlickerEnabled = Config.Bind("Immunity", "Flicker", true,
                 "Smash-style invulnerability: a player's body flickers washed-out white while the game's comeback shield is up. " +
