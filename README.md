@@ -8,7 +8,7 @@ Hold **Left Shift** to raise a bubble. It absorbs hits, costs pips, and breaks i
 
 - **Everyone in the lobby needs the same version.** The mod checks over text chat when you join. If anyone is missing it or on a different version, the mod switches itself off for you and says so on screen. Nothing breaks; you just play vanilla until it's sorted.
 - **Private lobbies only.** In a Public lobby the mod does nothing at all, silently. This is not configurable.
-- **Use at your own risk.** Everything happens on your own machine, plus one small network message the mod sends only once everyone has passed the version check. The game ships an anti-cheat assembly; what it inspects beyond activation rate limits is not known. This has been used in private lobbies among friends without issue, but that's the extent of it.
+- **Use at your own risk.** Everything happens on your own machine, plus one small network message the mod sends only once everyone has passed the version check. The game's anti-cheat runs in every lobby, private ones included: when it decides a player broke one of its limits, the host's game kicks that player and reports them to the developers. The mod is built to stay inside every limit the game checks, and the host is never kicked or reported. Still, that is the game's system, not ours.
 
 ## The bubble
 
